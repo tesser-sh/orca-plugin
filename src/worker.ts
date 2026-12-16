@@ -10,6 +10,8 @@ const FRESH_MS = 15_000
 const POLL_MS = 60_000
 const PORTS_MS = 5 * 60_000
 const NO_TELEMETRY = { ...process.env, TESSER_TELEMETRY: '0' }
+// Windows executables carry .exe, so a bare existsSync on the name misses them.
+const EXE = process.platform === 'win32' ? '.exe' : ''
 
 interface Ran {
   ok: boolean
@@ -70,7 +72,7 @@ function terminalRoot(stdout: string, ids: readonly string[]): string | null {
 function orcaCli(): string {
   const entry = process.argv[1] ?? ''
   const cut = entry.indexOf('app.asar')
-  const bundled = cut < 0 ? '' : join(entry.slice(0, cut), 'bin', 'orca')
+  const bundled = cut < 0 ? '' : join(entry.slice(0, cut), 'bin', `orca${EXE}`)
   return existsSync(bundled) ? bundled : 'orca'
 }
 
@@ -94,7 +96,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   const cli = async (): Promise<string> => {
     const set = await orca.settings.get('cli')
     if (typeof set === 'string' && set.trim() !== '') return set.trim()
-    const installed = join(homedir(), '.tesser', 'bin', 'tesser')
+    const installed = join(homedir(), '.tesser', 'bin', `tesser${EXE}`)
     return existsSync(installed) ? installed : 'tesser'
   }
 
